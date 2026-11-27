@@ -74,7 +74,7 @@ footer{color:var(--mute);font-size:14px}
    <h1>Working CPs from clean recaps, in minutes</h1>
    <p class="lede">A free Claude skill for dry cargo brokers. Give it the clean recap and the back-to-back, proforma or last done CP. It returns a working CP in Word with the printed form intact, plus a one-page note of everything to confirm.</p>
    <div class="btns">
-    <a class="btn" id="repo" href="https://github.com/" rel="noopener">Get the skill on GitHub</a>
+    <a class="btn" id="repo" href="https://github.com/saurabhrathore-dev/working-cp-drafting" rel="noopener">Get the skill on GitHub</a>
     <a class="btn ghost" href="#setup">How to set it up</a>
    </div>
   </div>
@@ -139,7 +139,7 @@ footer{color:var(--mute);font-size:14px}
   <li>Go to <b>Customize → Skills → + → Create skill → Upload a skill</b> and choose the zip.</li>
   <li>Start a chat, attach a recap and its base CP, and ask for the working CP.</li>
  </ol>
- <p>To automate, connect your own Gmail and Google Drive and ask Claude for a nightly scheduled task. It drafts every new clean recap from your ops mailbox into a Drive folder, ready for the morning. Full steps are in <code>docs/setup-guide.md</code> in the repository.</p>
+ <p>To automate, connect your own Gmail and Google Drive and ask Claude for a nightly scheduled task. It drafts every new clean recap from your ops mailbox into a Drive folder, ready for the morning. Full steps are in <code>setup-guide.md</code> in the repository.</p>
 </div></div></section>
 
 <section class="band"><div class="wrap clause"><div class="no">Clause 5</div><div>
@@ -155,7 +155,7 @@ footer{color:var(--mute);font-size:14px}
 
 <script>
 {
- const REPO_URL = "https://github.com/";
+ const REPO_URL = "https://github.com/saurabhrathore-dev/working-cp-drafting";
  const a = document.getElementById('repo');
  a.href = REPO_URL;
  const L = [

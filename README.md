@@ -6,13 +6,17 @@ Drafting a working CP by hand takes an experienced person hours per fixture: ret
 
 > **A working CP is a draft for a broker to check.** It does not replace the broker's or operator's check against the recap before the CP goes to the parties.
 
-**What's in the repo:** `working-cp-drafting/` is the skill folder you upload to Claude.
+**Explainer page:** https://saurabhrathore-dev.github.io/working-cp-drafting/
+
+**What's in the repo:**
 
 - `SKILL.md`: the drafting workflow
-- `references/recap-rules.md`: 29 rules for reading a recap (see "What the rules cover" below)
-- `references/house-conventions.md`: your desk's own conventions; fill this in before uploading
+- `recap-rules.md`: 29 rules for reading a recap (see "What the rules cover" below)
+- `house-conventions.md`: your desk's own conventions; fill this in before uploading
+- `setup-guide.md`: full setup instructions
+- `index.html`: the explainer page
 
-The `docs/` folder has the setup guide and an explainer page.
+The ready-to-upload skill (these three skill files in the folder layout Claude expects) is `working-cp-drafting-skill.zip` on the [Releases](https://github.com/saurabhrathore-dev/working-cp-drafting/releases) page.
 
 ## What it does
 
@@ -38,13 +42,13 @@ The `docs/` folder has the setup guide and an explainer page.
 
 ## Quick start
 
-1. Download `working-cp-drafting-skill.zip` from the [Releases](../../releases) page, or zip the `working-cp-drafting` folder yourself (zip the folder, not the files inside it).
-2. Optional but recommended: before zipping, fill in `references/house-conventions.md` with your firm's name and defaults.
+1. Download `working-cp-drafting-skill.zip` from the [Releases](https://github.com/saurabhrathore-dev/working-cp-drafting/releases) page.
+2. Optional but recommended: unzip it, fill in `working-cp-drafting/references/house-conventions.md` with your firm's name and defaults, then zip the `working-cp-drafting` folder again (zip the folder, not the files inside it).
 3. In Claude (claude.ai or the desktop app), make sure **Code execution and file creation** is on under Settings → Capabilities.
 4. Go to **Customize → Skills → + → Create skill → Upload a skill** and upload the zip.
 5. Start a chat, attach the clean recap and the base CP, and ask: *"Draft the working CP from this recap."*
 
-Full instructions, including optional automation from an ops mailbox, are in [docs/setup-guide.md](docs/setup-guide.md).
+Full instructions, including optional automation from an ops mailbox, are in [setup-guide.md](setup-guide.md).
 
 ## Confidentiality
 
