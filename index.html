@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working CPs with Claude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,700&family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, expert note from one broker to another – practical, no hype.
+   IDEA: the page behaves like a working charter party – margin line numbers, struck-and-retained print, bold-italic insertions, yellow highlights.
+   PICTURE: a recap slip clipped to a CP page where Claude's amendments appear line by line.
+   COLOUR and TYPE: paper white / deep harbour navy bands, ink black, highlighter yellow accent; Source Serif for form text, Public Sans for everything else.
+   LAYOUT: hero band with title over the CP picture, then numbered "clauses" for how it works, rules, setup and limits. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1626);--ink:light-dark(#141821,#e8ecf3);--mute:light-dark(#5b6472,#9aa6b8);
+--paper:light-dark(#ffffff,#16213a);--line:light-dark(#dfe3ea,#2a3756);--navy:#0f2747;--hl:light-dark(#ffe45c,#8a7400);--ins:light-dark(#0f2747,#9fc4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}html{scroll-padding-top:24px}
+a{color:inherit;text-underline-offset:3px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.hero{background:var(--navy);color:#eef3fb}
+.hero .lede{font-size:18px;color:#c8d4e6;max-width:60ch}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:600;text-decoration:none;background:#ffe45c;color:#141821}
+.btn.ghost{background:transparent;color:#eef3fb;border:1px solid #5d7397}
+.btn:focus-visible,a:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
+/* the CP picture */
+.desk{position:relative;padding-top:96px}
+.cp{background:#fff;color:#141821;border-radius:4px;box-shadow:0 30px 60px -20px #000a,0 0 0 1px #0002;padding:18px 18px 14px 0;font:14px/1.5 "Source Serif 4",Georgia,serif}
+.cp .hd{font:600 11px/1 "Public Sans",sans-serif;color:#7a8291;padding:0 0 10px 52px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ln{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;opacity:0;transform:translateY(4px);animation:in .5s ease forwards}
+.ln b.n{font:400 11px/1.9 "Public Sans",sans-serif;color:#8a93a3;text-align:right}
+.ln.cont b.n{visibility:hidden}
+s{text-decoration-thickness:1.5px;color:#4a505b}
+em.i{font-weight:700;font-style:italic;color:#0f2747}
+mark{background:#ffe45c;color:inherit;padding:0 2px}
+.slip{position:absolute;right:-6px;top:0;width:min(52%,250px);background:#fff8cf;color:#2a2a1f;padding:12px 14px;border-radius:2px;box-shadow:0 12px 24px -10px #0008;transform:rotate(2.2deg);font:12.5px/1.45 "Public Sans",sans-serif}
+.slip strong{display:block;font-size:11px;color:#7a6a1a;margin-bottom:4px}
+.sample{font-size:12px;color:#9fb0c9;margin-top:10px}
+@keyframes in{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ln{animation:none;opacity:1;transform:none}}
+/* sections styled as clauses */
+.clause{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;border-top:1px solid var(--line);padding-top:28px}
+.clause>.no{font:600 13px/1 "Public Sans",sans-serif;color:var(--mute);padding-top:10px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.step{border-left:3px solid var(--hl);padding:2px 0 2px 14px}
+.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px}
+.file{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px}
+.file code{display:block;color:var(--mute);margin-bottom:8px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:18px}
+.rules ul{margin:0;padding-left:18px}.rules li{margin-bottom:8px}
+.setup{margin:14px 0 0;padding-left:22px}.setup li{margin-bottom:10px;max-width:72ch}
+.note{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--hl);padding:14px 16px;border-radius:4px;max-width:78ch}
+.ex{font-family:"Source Serif 4",Georgia,serif}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.hero .grid{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.steps,.files{grid-template-columns:minmax(0,1fr)}.clause{grid-template-columns:minmax(0,1fr)}.clause>.no{padding-top:0}.cp{font-size:13px}.desk{padding-top:0}.slip{position:relative;right:auto;top:auto;width:auto;margin:0 0 -8px 20px;transform:rotate(-1deg)}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+ <div class="wrap grid">
+  <div>
+   <h1>Working CPs from clean recaps, in minutes</h1>
+   <p class="lede">A free Claude skill for dry cargo brokers. Give it the clean recap and the back-to-back, proforma or last done CP. It returns a working CP in Word with the printed form intact, plus a one-page note of everything to confirm.</p>
+   <div class="btns">
+    <a class="btn" id="repo" href="https://github.com/" rel="noopener">Get the skill on GitHub</a>
+    <a class="btn ghost" href="#setup">How to set it up</a>
+   </div>
+  </div>
+  <div class="desk">
+   <div class="slip"><strong>CLEAN RECAP – item 9</strong>Hire USD 14,500 daily incl. overtime, payable 15 days in advance. Bunkers on delivery: no value with any hire – settled in final hire statement.</div>
+   <div class="cp" aria-label="Sample working CP excerpt">
+    <div class="hd"><span>WORKING COPY – NOT FOR SIGNATURE · MV SAMPLE STAR</span></div>
+    <div id="lines"></div>
+   </div>
+   <p class="sample">Sample lines for illustration – no real fixture.</p>
+  </div>
+ </div>
+</section>
+
+<main>
+<section class="band"><div class="wrap clause"><div class="no">Clause 1</div><div>
+ <h2>Why this helps</h2>
+ <p>A working CP is slow, exacting work. You retype or mark up a long form and riders, strike and retain, keep the line numbers, check every recap item, and hunt for leftovers of the last fixture. Claude does that first pass. Your time goes on reviewing the points that need a broker's judgement.</p>
+ <div class="steps">
+  <div class="step"><h3>1. Attach</h3><p>The clean recap (email text, .txt, .pdf) and the base CP (PDF or Word).</p></div>
+  <div class="step"><h3>2. Ask</h3><p>"Draft the working CP from this recap." Claude applies 29 recap rules to the base CP.</p></div>
+  <div class="step"><h3>3. Review</h3><p>Open the review note and work down the numbered points. The yellow spots in the CP match it.</p></div>
+ </div>
+</div></div></section>
+
+<section class="band"><div class="wrap clause"><div class="no">Clause 2</div><div>
+ <h2>What you get back</h2>
+ <div class="files">
+  <div class="file"><code>MV_&lt;VESSEL&gt;_&lt;Charterer&gt;_Working_CP_&lt;date&gt;.docx</code><h3>The working CP</h3><p>The base form reproduced line by line. The base CP's own line numbers are never changed or added to. Struck wording is kept, typed insertions are in <em class="i">bold italics</em>, and points to confirm are <mark>highlighted</mark>. The rider is carried over word for word and amended only where the recap requires.</p></div>
+  <div class="file"><code>MV_&lt;VESSEL&gt;_&lt;Charterer&gt;_Review_Note_&lt;date&gt;.docx</code><h3>The one-page review note</h3><p>The recap in brief, then a numbered list of points to confirm, each starting with its line or clause number. It ends with back-to-back gaps and warnings, such as hidden text under black-box redactions in the base CP.</p></div>
+ </div>
+</div></div></section>
+
+<section class="band"><div class="wrap clause"><div class="no">Clause 3</div><div>
+ <h2>The rules that make it reliable</h2>
+ <p>The rules were learned by comparing machine drafts with experienced brokers' drafts and with a professional CP-checking desk's query sheets. They are written as general rules, so they apply to any fixture.</p>
+ <div class="rules">
+  <div><h3>How the recap changes the base</h3><ul>
+   <li>Recap wording <b>replaces</b> the base wording it covers, so a negotiated-away limb can't creep back.</li>
+   <li><span class="ex">"– AS PER CP"</span> is a negotiation note, not CP text.</li>
+   <li>A recap's "line N" means the base CP's line N. Lines are never renumbered.</li>
+  </ul></div>
+  <div><h3>Owners' replies and placeholders</h3><ul>
+   <li><span class="ex">"– OK"</span> means agreed. <span class="ex">"– AS PER BTB CP"</span> means refused, so the base clause stands.</li>
+   <li>Placeholders like <span class="ex">"account details to be given"</span> are highlighted, never typed in as wording.</li>
+   <li>On a "last done" base, every delta between the two recaps is applied.</li>
+  </ul></div>
+  <div><h3>What a CP check usually catches</h3><ul>
+   <li>Every word traces to the base CP or the recap, both ways.</li>
+   <li>NYPE trip checklist: fumigation wording, "a period of", dry-docking N/A, "Decks".</li>
+   <li>Housekeeping: signature blocks, the rider title, the clause range line, headers and footers.</li>
+  </ul></div>
+ </div>
+</div></div></section>
+
+<section class="band" id="setup"><div class="wrap clause"><div class="no">Clause 4</div><div>
+ <h2>Set it up in ten minutes</h2>
+ <ol class="setup">
+  <li>Download <code>working-cp-drafting-skill.zip</code> from the GitHub repository's Releases page.</li>
+  <li>Optional: fill in <code>references/house-conventions.md</code> with your firm's name, your default place of CP and any party renamings, then re-zip the folder.</li>
+  <li>In Claude, switch on <b>Code execution and file creation</b> under Settings → Capabilities.</li>
+  <li>Go to <b>Customize → Skills → + → Create skill → Upload a skill</b> and choose the zip.</li>
+  <li>Start a chat, attach a recap and its base CP, and ask for the working CP.</li>
+ </ol>
+ <p>To automate, connect your own Gmail and Google Drive and ask Claude for a nightly scheduled task. It drafts every new clean recap from your ops mailbox into a Drive folder, ready for the morning. Full steps are in <code>docs/setup-guide.md</code> in the repository.</p>
+</div></div></section>
+
+<section class="band"><div class="wrap clause"><div class="no">Clause 5</div><div>
+ <h2>Good to know</h2>
+ <div class="note">
+  <p><b>The output is a draft for a broker to check.</b> Claude flags recap contradictions and anything the recap is silent on rather than guessing, so expect a few points to confirm on every fixture. Check the draft against the recap before it goes to the parties.</p>
+  <p style="margin:0">The skill runs in <b>your own</b> Claude account. Your recaps and CPs aren't shared with the repository or with other users. Please anonymise any example you send back as a suggestion.</p>
+ </div>
+</div></div></section>
+</main>
+
+<footer class="band"><div class="wrap">Open source under the MIT licence. Suggestions for new rules are welcome through GitHub issues, anonymised please.</div></footer>
+
+<script>
+{
+ const REPO_URL = "https://github.com/";
+ const a = document.getElementById('repo');
+ a.href = REPO_URL;
+ const L = [
+  ['1','This Charter Party, made and concluded in <s>London</s> <em class="i">Mumbai</em> <mark>(place – please confirm)</mark>'],
+  ['2','<s>the 3rd day of March 2025</s> <em class="i">the 12th day of November 2026</em>'],
+  ['3','Between <s>Head Owners Shipping Ltd</s> <em class="i">Disponent Owners Ltd as Disponent Owners</em>'],
+  ['24','for <s>a period of</s> <em class="i">one time charter trip via SP(s), SB(s), SA(s)</em>'],
+  ['53','<s>USD 16,250 per day</s> <em class="i">USD 14,500 daily including overtime</em>'],
+  ['',  '<em class="i">payable 15 days in advance</em>'],
+  ['54','<s>Bunker value to be paid with first hire</s> <em class="i">Settled in final hire statement</em> <mark>– flagged</mark>']
+ ];
+ document.getElementById('lines').innerHTML = L.map(([n,t],i)=>
+  `<div class="ln${n?'':' cont'}" style="animation-delay:${.25+i*.22}s"><b class="n">${n||'·'}</b><span>${t}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
