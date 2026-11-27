@@ -30,7 +30,7 @@ The ready-to-upload skill (these three skill files in the folder layout Claude e
 
 ## What the rules cover
 
-`references/recap-rules.md` holds what we learned from comparing machine drafts with experienced brokers' drafts and with a professional CP-checking desk's query sheets. Examples:
+`recap-rules.md` holds what we learned from comparing machine drafts with experienced brokers' drafts and with a professional CP-checking desk's query sheets. Examples:
 
 - Recap wording **replaces** the base wording it covers. It is never merged with it.
 - "– AS PER CP" / "– AS PER HEAD CP" are negotiation notes, not CP text.
